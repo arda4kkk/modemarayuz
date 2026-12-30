@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zyxel VMG3625-T50B - Yönetim Arayüzü</title>
+  <style>
+    :root {
+      --zyxel-blue: #004c97;
+      --zyxel-dark: #002b5c;
+      --zyxel-accent: #0078d4;
+      --zyxel-light: #e8f1fb;
+      --bg: #eef1f5;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #d8e0e8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ================= YÜKLENME EKRANI (LOADER) ================= */
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 35, 75, 0.88);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 3000;
+      padding: 16px;
+    }
+
+    .loader-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 8px;
+      padding: 28px 26px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+      border-top: 4px solid var(--zyxel-blue);
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid #e2e8f0;
+      border-top-color: var(--zyxel-blue);
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--zyxel-dark);
+      margin-bottom: 6px;
+    }
+
+    .loader-sub {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--zyxel-blue), var(--zyxel-accent));
+      border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+
+    /* ================= LOGIN EKRANI ================= */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, #0066cc 0%, #004c97 45%, #002247 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 16px;
+    }
+
+    .login-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 8px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .login-header {
+      background: #f8fafc;
+      border-bottom: 3px solid var(--zyxel-blue);
+      padding: 26px 28px 20px;
+      text-align: center;
+    }
+
+    .login-logo {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: var(--zyxel-blue);
+      letter-spacing: 2.5px;
+    }
+
+    .login-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .login-body { padding: 26px 28px 28px; }
+
+    .login-group { margin-bottom: 16px; }
+
+    .login-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .login-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.94rem;
+      transition: 0.2s;
+    }
+
+    .login-group input:focus {
+      outline: none;
+      border-color: var(--zyxel-blue);
+      box-shadow: 0 0 0 3px rgba(0, 76, 151, 0.14);
+    }
+
+    .login-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 9px 12px;
+      border-radius: 5px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .login-btn {
+      width: 100%;
+      background: linear-gradient(90deg, var(--zyxel-blue), var(--zyxel-accent));
+      color: white;
+      border: none;
+      padding: 11px;
+      border-radius: 5px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .login-btn:hover { filter: brightness(1.08); }
+
+    .login-hint {
+      margin-top: 14px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* ================= ANA ARAYÜZ ================= */
+    .app {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--zyxel-dark), var(--zyxel-blue));
+      color: white;
+      height: 62px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { font-size: 1.55rem; font-weight: 900; letter-spacing: 1.8px; }
+    .brand-model {
+      font-size: 0.8rem;
+      opacity: 0.88;
+      border-left: 1px solid rgba(255, 255, 255, 0.35);
+      padding-left: 12px;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .clock-pill {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin-right: 4px;
+      font-family: Consolas, monospace;
+    }
+
+    .status-pill {
+      background: rgba(22, 163, 74, 0.28);
+      border: 1px solid #4ade80;
+      color: #dcfce7;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .btn-top {
+      background: rgba(255, 255, 255, 0.14);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .btn-top:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .layout { display: flex; flex: 1; }
+
+    .sidebar {
+      width: 248px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      padding: 12px 0;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .nav-group-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 14px 20px 6px;
+      letter-spacing: 0.6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-left: 4px solid transparent;
+      padding: 11px 20px;
+      text-align: left;
+      font-size: 0.89rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: 0.15s;
+    }
+
+    .nav-btn:hover { background: #f1f5f9; color: var(--zyxel-blue); }
+
+    .nav-btn.active {
+      background: var(--zyxel-light);
+      color: var(--zyxel-blue);
+      border-left-color: var(--zyxel-blue);
+      font-weight: 700;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px 28px;
+      max-width: 1180px;
+      overflow-x: auto;
+    }
+
+    .page-title {
+      font-size: 1.35rem;
+      color: var(--zyxel-dark);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--zyxel-blue);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* LED Paneli */
+    .led-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      padding: 8px 4px;
+    }
+
+    .led-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .led-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .led-dot.blink { animation: pulse 1.3s infinite; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-header {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--zyxel-blue);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+    .stat-value { font-size: 1.4rem; font-weight: 800; color: var(--zyxel-dark); }
+
+    /* CPU / RAM Çubukları */
+    .res-row { margin-bottom: 12px; }
+    .res-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .res-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .res-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--zyxel-blue), #38bdf8);
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .form-row label {
+      width: 200px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="password"],
+    .form-row input[type="number"],
+    .form-row select {
+      flex: 1;
+      max-width: 280px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.88rem;
+    }
+
+    .btn {
+      background: var(--zyxel-blue);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover { background: var(--zyxel-dark); }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-success { background: var(--success); color: white; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #334155; font-weight: 700; }
+
+    .badge-online { color: var(--success); font-weight: 700; }
+    .badge-blocked { color: var(--danger); font-weight: 700; }
+
+    .log-box {
+      background: #0f172a;
+      color: #cbd5e1;
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      padding: 14px;
+      border-radius: 5px;
+      height: 180px;
+      overflow-y: auto;
+      line-height: 1.55;
+    }
+
+    /* Kurulum Sihirbazı */
+    .wizard-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 35, 75, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1500;
+      padding: 16px;
+    }
+
+    .wizard-box {
+      background: white;
+      width: 100%;
+      max-width: 580px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .wizard-header {
+      background: var(--zyxel-blue);
+      color: white;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .wizard-steps { display: flex; background: #f1f5f9; border-bottom: 1px solid var(--border); }
+
+    .w-step {
+      flex: 1;
+      text-align: center;
+      padding: 10px 4px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+    }
+
+    .w-step.active { color: var(--zyxel-blue); border-bottom-color: var(--zyxel-blue); background: white; }
+    .w-step.done { color: var(--success); }
+
+    .wizard-body { padding: 22px; min-height: 210px; }
+    .wizard-pane { display: none; }
+    .wizard-pane.active { display: block; }
+
+    .wizard-footer {
+      padding: 14px 22px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+      display: none;
+      z-index: 2500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= YÜKLENME EKRANI ================= -->
+  <div class="loader-overlay" id="loader-overlay">
+    <div class="loader-box">
+      <div class="spinner"></div>
+      <div class="loader-title" id="loader-title">Yükleniyor...</div>
+      <div class="loader-sub" id="loader-sub">Lütfen bekleyin, modem yapılandırması alınıyor.</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GİRİŞ EKRANI (BOŞ GELİR) ================= -->
+  <div class="login-screen" id="login-screen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">ZYXEL</div>
+        <div class="login-sub">VMG3625-T50B • Modem Yönetim Arayüzü</div>
+      </div>
+      <form class="login-body" onsubmit="handleLogin(event)">
+        <div class="login-error" id="login-error">Hatalı kullanıcı adı veya şifre!</div>
+        <div class="login-group">
+          <label for="login-user">Kullanıcı Adı</label>
+          <input type="text" id="login-user" placeholder="Kullanıcı adını girin" autocomplete="off" required />
+        </div>
+        <div class="login-group">
+          <label for="login-pass">Şifre</label>
+          <input type="password" id="login-pass" placeholder="Şifrenizi girin" required />
+        </div>
+        <button class="login-btn" type="submit">Giriş Yap</button>
+        <div class="login-hint">
+          Varsayılan: <strong>admin</strong> / <strong>turktelekom</strong> (veya <strong>1234</strong>)
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ANA ARAYÜZ ================= -->
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">ZYXEL</div>
+        <div class="brand-model">VMG3625-T50B • Çift Bant Kablosuz VDSL2/Fiber</div>
+      </div>
+      <div class="top-actions">
+        <span class="clock-pill" id="live-clock">--:--:--</span>
+        <div class="status-pill" id="conn-status">● İnternet Bağlı</div>
+        <button class="btn-top" type="button" onclick="openWizard()">Hızlı Kurulum</button>
+        <button class="btn-top" type="button" onclick="logout()">Çıkış</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <nav class="sidebar">
+        <div class="nav-group-title">Durum</div>
+        <button class="nav-btn active" type="button" onclick="showTab('dashboard', this)">🏠 Bağlantı Durumu</button>
+        <button class="nav-btn" type="button" onclick="showTab('devices', this)">💻 Bağlı Cihazlar</button>
+
+        <div class="nav-group-title">Ağ Ayarları</div>
+        <button class="nav-btn" type="button" onclick="showTab('wifi', this)">📶 Kablosuz (Wi-Fi)</button>
+        <button class="nav-btn" type="button" onclick="showTab('network', this)">🌐 Genişbant & DNS</button>
+        <button class="nav-btn" type="button" onclick="showTab('security', this)">🛡️ Güvenlik & Port</button>
+        <button class="nav-btn" type="button" onclick="showTab('parental', this)">🚫 Ebeveyn Kontrolü</button>
+
+        <div class="nav-group-title">Bakım & Tanılama</div>
+        <button class="nav-btn" type="button" onclick="showTab('diag', this)">📡 Ping / Tanılama</button>
+        <button class="nav-btn" type="button" onclick="showTab('system', this)">⚙️ Sistem & Log</button>
+      </nav>
+
+      <main class="content">
+        <h1 class="page-title" id="page-title">Bağlantı Durumu</h1>
+
+        <!-- 1. Durum Özeti -->
+        <section id="dashboard" class="section active">
+          <div class="card">
+            <div class="card-header">Modem LED Durumu</div>
+            <div class="led-bar">
+              <div class="led-item"><span class="led-dot"></span> POWER</div>
+              <div class="led-item"><span class="led-dot"></span> DSL</div>
+              <div class="led-item"><span class="led-dot blink"></span> INTERNET</div>
+              <div class="led-item"><span class="led-dot blink"></span> 2.4G Wi-Fi</div>
+              <div class="led-item"><span class="led-dot blink"></span> 5G Wi-Fi</div>
+              <div class="led-item"><span class="led-dot"></span> LAN1</div>
+            </div>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <div class="stat-label">İndirme (Download)</div>
+              <div class="stat-value" id="dl-speed">94.2 Mbps</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Yükleme (Upload)</div>
+              <div class="stat-value" id="ul-speed">19.6 Mbps</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Gecikme (Ping)</div>
+              <div class="stat-value" id="ping-val">11 ms</div>
+            </div>
+            <div class="card">
+              <div class="stat-label">Aktif Wi-Fi Adı</div>
+              <div class="stat-value" style="font-size: 1.1rem;" id="dash-ssid">ZYXEL_Ev_5G</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Sistem Kaynakları</div>
+            <div class="res-row">
+              <div class="res-label"><span>CPU Kullanımı</span><span id="cpu-text">18%</span></div>
+              <div class="res-track"><div class="res-fill" id="cpu-bar" style="width: 18%;"></div></div>
+            </div>
+            <div class="res-row" style="margin-bottom: 0;">
+              <div class="res-label"><span>Bellek (RAM) Kullanımı</span><span id="ram-text">46%</span></div>
+              <div class="res-track"><div class="res-fill" id="ram-bar" style="width: 46%;"></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">DSL Hat Değerleri (VDSL2)</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Parametre</th>
+                  <th>Gelen (Downstream)</th>
+                  <th>Giden (Upstream)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Mevcut Hız (kbps)</td><td>98420</td><td>20480</td></tr>
+                <tr><td>Ulaşılabilir Maks. Hız (kbps)</td><td>112500</td><td>28400</td></tr>
+                <tr><td>SNR Margin (dB)</td><td>14.2</td><td>16.8</td></tr>
+                <tr><td>Hat Zayıflaması (dB)</td><td>8.4</td><td>3.1</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Sistem ve WAN Bilgileri</div>
+            <table>
+              <tbody>
+                <tr><th style="width: 240px;">Model / Donanım</th><td>VMG3625-T50B</td></tr>
+                <tr><th>Yazılım Sürümü</th><td>V5.50(ABPM.7)F0</td></tr>
+                <tr><th>WAN IP Adresi</th><td>88.241.104.52</td></tr>
+                <tr><th>Yerel Ağ Geçidi (LAN IP)</th><td>192.168.1.1</td></tr>
+                <tr><th>Kullanıcı Adı (PPPoE)</th><td id="dash-pppoe">abone@millenicom/td></tr>
+                <tr><th>Aktif DNS</th><td id="dash-dns">1.1.1.1 / 8.8.8.8</td></tr>
+                <tr><th>Çalışma Süresi</th><td id="uptime-val">3 Gün 14 Saat 22 Dakika</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. Bağlı Cihazlar -->
+        <section id="devices" class="section">
+          <div class="card">
+            <div class="card-header">Ağa Bağlı Cihazlar (DHCP Tablosu)</div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Cihaz Adı</th>
+                  <th>IP Adresi</th>
+                  <th>MAC Adresi</th>
+                  <th>Bağlantı</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Masaüstü PC</td>
+                  <td>192.168.1.10</td>
+                  <td>A4:2B:8C:11:4F:90</td>
+                  <td>LAN1 (1 Gbps)</td>
+                  <td><span class="badge-online">Aktif</span></td>
+                  <td><button class="btn btn-danger btn-sm" type="button" onclick="toggleBlock(this)">Engelle</button></td>
+                </tr>
+                <tr>
+                  <td>iPhone 15</td>
+                  <td>192.168.1.14</td>
+                  <td>3C:D0:F8:22:9A:11</td>
+                  <td>5 GHz Wi-Fi</td>
+                  <td><span class="badge-online">Aktif</span></td>
+                  <td><button class="btn btn-danger btn-sm" type="button" onclick="toggleBlock(this)">Engelle</button></td>
+                </tr>
+                <tr>
+                  <td>Samsung Smart TV</td>
+                  <td>192.168.1.22</td>
+                  <td>64:1C:AE:77:04:BC</td>
+                  <td>2.4 GHz Wi-Fi</td>
+                  <td><span class="badge-online">Aktif</span></td>
+                  <td><button class="btn btn-danger btn-sm" type="button" onclick="toggleBlock(this)">Engelle</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 3. Wi-Fi Ayarları -->
+        <section id="wifi" class="section">
+          <div class="card">
+            <div class="card-header">Genel Kablosuz Ağ Ayarları</div>
+            <div class="form-row">
+              <label for="wifi-24">2.4 GHz Radyosu</label>
+              <input type="checkbox" id="wifi-24" checked /> <span>Aktif</span>
+            </div>
+            <div class="form-row">
+              <label for="wifi-5">5 GHz Radyosu</label>
+              <input type="checkbox" id="wifi-5" checked /> <span>Aktif</span>
+            </div>
+            <div class="form-row">
+              <label for="guest-wifi">Misafir Wi-Fi Ağı</label>
+              <input type="checkbox" id="guest-wifi" /> <span>Aktif Et (İzole Ağ)</span>
+            </div>
+            <div class="form-row">
+              <label for="ssid">Kablosuz Ağ Adı (SSID)</label>
+              <input type="text" id="ssid" value="ZYXEL_Ev_5G" />
+            </div>
+            <div class="form-row">
+              <label for="wifi-pass">Kablosuz Şifre (WPA2/WPA3)</label>
+              <input type="password" id="wifi-pass" value="zyxel12345" />
+              <button class="btn btn-secondary btn-sm" type="button" onclick="togglePass('wifi-pass', this)">Göster</button>
+            </div>
+            <div class="form-row">
+              <label for="wifi-channel">Kanal (5 GHz)</label>
+              <select id="wifi-channel">
+                <option value="auto" selected>Otomatik (Önerilen)</option>
+                <option value="36">Kanal 36</option>
+                <option value="44">Kanal 44</option>
+                <option value="100">Kanal 100</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="wifi-bw">Bant Genişliği</label>
+              <select id="wifi-bw">
+                <option value="20">20 MHz</option>
+                <option value="40">40 MHz</option>
+                <option value="80" selected>80 MHz</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label></label>
+              <button class="btn" type="button" onclick="saveWifi()">Uygula ve Kaydet</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Genişbant / DNS -->
+        <section id="network" class="section">
+          <div class="card">
+            <div class="card-header">Genişbant (PPPoE) ve DNS Yapılandırması</div>
+            <div class="form-row">
+              <label for="pppoe-user">PPPoE Kullanıcı Adı</label>
+              <input type="text" id="pppoe-user" value="abone@millenicom" />
+            </div>
+            <div class="form-row">
+              <label for="pppoe-pass">PPPoE Şifresi</label>
+              <input type="password" id="pppoe-pass" value="12345678" />
+            </div>
+            <div class="form-row">
+              <label for="vlan-id">VLAN ID (802.1Q)</label>
+              <input type="number" id="vlan-id" value="35" />
+            </div>
+            <div class="form-row">
+              <label for="mtu-val">MTU Boyutu</label>
+              <input type="number" id="mtu-val" value="1492" />
+            </div>
+            <div class="form-row">
+              <label for="dns1">Birincil DNS</label>
+              <input type="text" id="dns1" value="1.1.1.1" />
+            </div>
+            <div class="form-row">
+              <label for="dns2">İkincil DNS</label>
+              <input type="text" id="dns2" value="8.8.8.8" />
+            </div>
+            <div class="form-row">
+              <label></label>
+              <button class="btn" type="button" onclick="saveNetwork()">Ayarları Güncelle</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Güvenlik & Port -->
+        <section id="security" class="section">
+          <div class="card">
+            <div class="card-header">Güvenlik Duvarı (Firewall)</div>
+            <div class="form-row">
+              <label for="fw-level">Koruma Seviyesi</label>
+              <select id="fw-level">
+                <option value="low">Düşük</option>
+                <option value="medium" selected>Orta (Önerilen)</option>
+                <option value="high">Yüksek</option>
+              </select>
+              <button class="btn btn-sm" type="button" onclick="showLoader('Güvenlik duvarı uygulanıyor...', 900, () => showToast('Güvenlik duvarı seviyesi güncellendi!'))">Kaydet</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Port Yönlendirme (NAT / Port Forwarding)</div>
+            <div class="form-row">
+              <input type="text" id="pf-name" placeholder="Kural Adı (örn: Minecraft)" style="max-width: 180px;" />
+              <input type="text" id="pf-ip" placeholder="Yerel IP (192.168.1.10)" style="max-width: 160px;" />
+              <input type="number" id="pf-port" placeholder="Port (25565)" style="max-width: 120px;" />
+              <button class="btn btn-sm" type="button" onclick="addPortRule()">Kural Ekle</button>
+            </div>
+            <table style="margin-top: 12px;">
+              <thead>
+                <tr>
+                  <th>Kural Adı</th>
+                  <th>Hedef IP</th>
+                  <th>Port (TCP/UDP)</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="port-list">
+                <tr>
+                  <td>Uzak Masaüstü (RDP)</td>
+                  <td>192.168.1.10</td>
+                  <td>3389</td>
+                  <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); showToast('Port kuralı silindi.');">Sil</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. Ebeveyn Kontrolü -->
+        <section id="parental" class="section">
+          <div class="card">
+            <div class="card-header">Site Engelleme (URL Filtreleme)</div>
+            <div class="form-row">
+              <input type="text" id="block-url" placeholder="Engellenecek site (örn: orneksite.com)" style="max-width: 300px;" />
+              <button class="btn btn-sm" type="button" onclick="addBlockedSite()">Engelle</button>
+            </div>
+            <table style="margin-top: 12px;">
+              <thead>
+                <tr>
+                  <th>Engellenen Alan Adı</th>
+                  <th>Durum</th>
+                  <th>İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="blocked-sites-list">
+                <tr>
+                  <td>ornek-yasakli.com</td>
+                  <td><span class="badge-blocked">Engelli</span></td>
+                  <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); showToast('Site engeli kaldırıldı.');">Kaldır</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Ping / Tanılama -->
+        <section id="diag" class="section">
+          <div class="card">
+            <div class="card-header">Ağ Tanılama (Ping Testi)</div>
+            <div class="form-row">
+              <label for="ping-host">Hedef IP / Alan Adı</label>
+              <input type="text" id="ping-host" value="8.8.8.8" />
+              <button class="btn btn-sm" type="button" onclick="runPing()">Ping At</button>
+            </div>
+            <div class="log-box" id="ping-output" style="margin-top: 12px;">
+              Sonuçlar burada görünecektir...
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Sistem & Log -->
+        <section id="system" class="section">
+          <div class="card">
+            <div class="card-header">Yönetici (admin) Şifresi Değiştir</div>
+            <div class="form-row">
+              <label for="new-admin-pass">Yeni Yönetici Şifresi</label>
+              <input type="password" id="new-admin-pass" placeholder="Yeni şifre" />
+              <button class="btn btn-sm" type="button" onclick="changeAdminPass()">Şifreyi Güncelle</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Modem Bakım</div>
+            <button class="btn btn-danger" type="button" onclick="rebootModem()">Modemi Yeniden Başlat</button>
+            <button class="btn btn-secondary" type="button" style="margin-left: 8px;" onclick="openWizard()">Hızlı Kurulum Sihirbazı</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">Sistem Günlüğü (System Log)</div>
+            <div class="log-box" id="sys-log">
+              [09:20:01] INFO: DSL Link Up - VDSL2 Profile 17a (98420/20480 kbps)<br />
+              [09:20:08] INFO: PPPoE oturumu başlatıldı (abone@millenicom)<br />
+              [09:20:10] INFO: WAN IP alındı: 88.241.104.52<br />
+              [09:24:15] INFO: DHCP Lease 192.168.1.14 -> iPhone 15<br />
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= HIZLI KURULUM SİHİRBAZI ================= -->
+  <div class="wizard-overlay" id="wizard-overlay">
+    <div class="wizard-box">
+      <div class="wizard-header">
+        <strong>ZYXEL Hızlı Kurulum Sihirbazı</strong>
+        <button class="btn-top" type="button" onclick="closeWizard()">Atla ✕</button>
+      </div>
+      <div class="wizard-steps">
+        <div class="w-step active" id="ws-1">1. Saat Dilimi</div>
+        <div class="w-step" id="ws-2">2. İnternet</div>
+        <div class="w-step" id="ws-3">3. Wi-Fi</div>
+        <div class="w-step" id="ws-4">4. Tamamlandı</div>
+      </div>
+
+      <div class="wizard-body">
+        <div class="wizard-pane active" id="wp-1">
+          <h3 style="margin-bottom: 12px; color: var(--zyxel-dark);">Hoş Geldiniz</h3>
+          <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 16px;">
+            Modeminizi birkaç adımda internete bağlamak için saat dilimini onaylayın.
+          </p>
+          <div class="form-row">
+            <label for="w-tz">Saat Dilimi</label>
+            <select id="w-tz">
+              <option selected>(GMT+03:00) İstanbul</option>
+              <option>(GMT+02:00) Atina</option>
+              <option>(GMT+01:00) Berlin</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wizard-pane" id="wp-2">
+          <h3 style="margin-bottom: 12px; color: var(--zyxel-dark);">İnternet Bilgileri</h3>
+          <div class="form-row">
+            <label for="w-pppoe-user">PPPoE Kullanıcı Adı</label>
+            <input type="text" id="w-pppoe-user" value="abone@millenicom" />
+          </div>
+          <div class="form-row">
+            <label for="w-pppoe-pass">PPPoE Şifre</label>
+            <input type="password" id="w-pppoe-pass" value="12345678" />
+          </div>
+        </div>
+
+        <div class="wizard-pane" id="wp-3">
+          <h3 style="margin-bottom: 12px; color: var(--zyxel-dark);">Kablosuz Ağ Ayarı</h3>
+          <div class="form-row">
+            <label for="w-ssid">Wi-Fi Adı (SSID)</label>
+            <input type="text" id="w-ssid" value="ZYXEL_Ev_5G" />
+          </div>
+          <div class="form-row">
+            <label for="w-wifi-pass">Wi-Fi Şifresi</label>
+            <input type="text" id="w-wifi-pass" value="zyxel12345" />
+          </div>
+        </div>
+
+        <div class="wizard-pane" id="wp-4">
+          <h3 style="margin-bottom: 12px; color: var(--success);">✔ Kurulum Tamamlandı!</h3>
+          <p style="color: var(--muted); font-size: 0.92rem; line-height: 1.6;">
+            • <strong>PPPoE:</strong> <span id="sum-pppoe"></span><br />
+            • <strong>Wi-Fi Adı:</strong> <span id="sum-ssid"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="wizard-footer">
+        <button class="btn btn-secondary" type="button" id="w-prev" onclick="wizardStep(-1)" disabled>Geri</button>
+        <button class="btn" type="button" id="w-next" onclick="wizardStep(1)">İleri</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let adminPasswords = ['turktelekom', '1234'];
+    let currentWizardStep = 1;
+
+    // Gerçekçi Yüklenme Ekranı Fonksiyonu
+    function showLoader(title, duration, callback) {
+      const overlay = document.getElementById('loader-overlay');
+      const bar = document.getElementById('loader-bar');
+      document.getElementById('loader-title').innerText = title;
+      bar.style.width = '0%';
+      overlay.style.display = 'flex';
+
+      let progress = 0;
+      const stepTime = 40;
+      const increment = 100 / (duration / stepTime);
+
+      const timer = setInterval(() => {
+        progress += increment;
+        if (progress >= 100) {
+          progress = 100;
+          bar.style.width = '100%';
+          clearInterval(timer);
+          setTimeout(() => {
+            overlay.style.display = 'none';
+            if (callback) callback();
+          }, 180);
+        } else {
+          bar.style.width = progress + '%';
+        }
+      }, stepTime);
+    }
+
+    function addLog(msg) {
+      const box = document.getElementById('sys-log');
+      const now = new Date().toLocaleTimeString('tr-TR');
+      box.innerHTML += `[${now}] INFO: ${msg}<br />`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { toast.style.display = 'none'; }, 2600);
+    }
+
+    // Giriş / Çıkış
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-error');
+
+      if (user === 'admin' && adminPasswords.includes(pass)) {
+        err.style.display = 'none';
+        document.getElementById('login-screen').style.display = 'none';
+        showLoader('Modem arayüzü yükleniyor...', 1500, () => {
+          document.getElementById('app').style.display = 'flex';
+          addLog('Yönetici (admin) arayüze giriş yaptı.');
+          showToast('Hoş geldiniz, admin!');
+        });
+      } else {
+        err.style.display = 'block';
+      }
+    }
+
+    function logout() {
+      showLoader('Oturum kapatılıyor...', 700, () => {
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('login-user').value = '';
+        document.getElementById('login-pass').value = '';
+        document.getElementById('login-screen').style.display = 'flex';
+        showToast('Oturum kapatıldı.');
+      });
+    }
+
+    function changeAdminPass() {
+      const np = document.getElementById('new-admin-pass').value.trim();
+      if (np.length < 4) return showToast('Şifre en az 4 karakter olmalı!');
+      showLoader('Şifre güncelleniyor...', 900, () => {
+        adminPasswords = [np];
+        document.getElementById('new-admin-pass').value = '';
+        addLog('Yönetici (admin) şifresi değiştirildi.');
+        showToast('Yeni şifre kaydedildi!');
+      });
+    }
+
+    function showTab(tabId, btn) {
+      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      const titles = {
+        dashboard: 'Bağlantı Durumu',
+        devices: 'Bağlı Cihazlar',
+        wifi: 'Kablosuz (Wi-Fi) Ayarları',
+        network: 'Genişbant & DNS',
+        security: 'Güvenlik & Port Yönlendirme',
+        parental: 'Ebeveyn Kontrolü (URL Filtreleme)',
+        diag: 'Ping / Ağ Tanılama',
+        system: 'Sistem & Log'
+      };
+      document.getElementById('page-title').innerText = titles[tabId] || 'Yönetim Paneli';
+    }
+
+    function togglePass(inputId, btn) {
+      const el = document.getElementById(inputId);
+      el.type = el.type === 'password' ? 'text' : 'password';
+      btn.innerText = el.type === 'password' ? 'Göster' : 'Gizle';
+    }
+
+    function saveWifi() {
+      const ssid = document.getElementById('ssid').value.trim();
+      if (!ssid) return showToast('Wi-Fi adı boş olamaz!');
+      showLoader('Kablosuz ağ ayarları uygulanıyor...', 1400, () => {
+        document.getElementById('dash-ssid').innerText = ssid;
+        addLog(`Wi-Fi ayarları güncellendi: SSID=${ssid}`);
+        showToast(`Wi-Fi ayarları ("${ssid}") kaydedildi!`);
+      });
+    }
+
+    function saveNetwork() {
+      const user = document.getElementById('pppoe-user').value.trim();
+      const d1 = document.getElementById('dns1').value.trim();
+      const d2 = document.getElementById('dns2').value.trim();
+      showLoader('Genişbant ve DNS uygulanıyor...', 1300, () => {
+        document.getElementById('dash-pppoe').innerText = user;
+        document.getElementById('dash-dns').innerText = `${d1} / ${d2}`;
+        addLog(`Genişbant ve DNS güncellendi (${d1}, ${d2})`);
+        showToast('Genişbant ve DNS ayarları güncellendi!');
+      });
+    }
+
+    function addPortRule() {
+      const name = document.getElementById('pf-name').value.trim();
+      const ip = document.getElementById('pf-ip').value.trim();
+      const port = document.getElementById('pf-port').value.trim();
+      if (!name || !ip || !port) return showToast('Tüm alanları doldurun!');
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${name}</td>
+        <td>${ip}</td>
+        <td>${port}</td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); showToast('Port kuralı silindi.');">Sil</button></td>
+      `;
+      document.getElementById('port-list').appendChild(tr);
+      document.getElementById('pf-name').value = '';
+      document.getElementById('pf-ip').value = '';
+      document.getElementById('pf-port').value = '';
+      addLog(`Port yönlendirme eklendi: ${name} -> ${ip}:${port}`);
+      showToast('Port yönlendirme kuralı eklendi!');
+    }
+
+    function addBlockedSite() {
+      const url = document.getElementById('block-url').value.trim();
+      if (!url) return showToast('Lütfen bir alan adı yazın!');
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${url}</td>
+        <td><span class="badge-blocked">Engelli</span></td>
+        <td><button class="btn btn-danger btn-sm" type="button" onclick="this.closest('tr').remove(); showToast('Site engeli kaldırıldı.');">Kaldır</button></td>
+      `;
+      document.getElementById('blocked-sites-list').appendChild(tr);
+      document.getElementById('block-url').value = '';
+      addLog(`URL engellendi: ${url}`);
+      showToast(`${url} engellendi!`);
+    }
+
+    function runPing() {
+      const host = document.getElementById('ping-host').value.trim() || '8.8.8.8';
+      const out = document.getElementById('ping-output');
+      out.innerHTML = `PING ${host} (${host}): 56 data bytes<br />`;
+      let count = 0;
+      const timer = setInterval(() => {
+        count++;
+        const ms = (9 + Math.random() * 8).toFixed(1);
+        out.innerHTML += `64 bytes from ${host}: icmp_seq=${count} ttl=118 time=${ms} ms<br />`;
+        out.scrollTop = out.scrollHeight;
+        if (count === 4) {
+          clearInterval(timer);
+          out.innerHTML += `--- ${host} ping statistics ---<br />4 packets transmitted, 4 received, 0% packet loss<br />`;
+          addLog(`Ping testi tamamlandı: ${host}`);
+        }
+      }, 450);
+    }
+
+    function toggleBlock(btn) {
+      const row = btn.closest('tr');
+      const statusCell = row.cells[4];
+      if (btn.innerText === 'Engelle') {
+        statusCell.innerHTML = '<span class="badge-blocked">Engellendi</span>';
+        btn.innerText = 'İzin Ver';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-success');
+        addLog(`Cihaz engellendi: ${row.cells[0].innerText} (${row.cells[1].innerText})`);
+        showToast(`${row.cells[0].innerText} ağdan engellendi.`);
+      } else {
+        statusCell.innerHTML = '<span class="badge-online">Aktif</span>';
+        btn.innerText = 'Engelle';
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-danger');
+        addLog(`Cihaz engeli kaldırıldı: ${row.cells[0].innerText}`);
+        showToast(`${row.cells[0].innerText} tekrar ağa bağlandı.`);
+      }
+    }
+
+    function rebootModem() {
+      addLog('Sistem yeniden başlatılıyor...');
+      showLoader('Modem yeniden başlatılıyor...', 3200, () => {
+        addLog('Modem başarıyla yeniden başlatıldı.');
+        showToast('Modem tekrar çevrimiçi!');
+      });
+    }
+
+    function openWizard() {
+      currentWizardStep = 1;
+      updateWizardUI();
+      document.getElementById('wizard-overlay').style.display = 'flex';
+    }
+
+    function closeWizard() {
+      document.getElementById('wizard-overlay').style.display = 'none';
+    }
+
+    function wizardStep(dir) {
+      if (currentWizardStep === 4 && dir === 1) {
+        closeWizard();
+        showLoader('Kurulum ayarları kaydediliyor...', 1200, () => showToast('Kurulum tamamlandı!'));
+        return;
+      }
+      currentWizardStep = Math.max(1, Math.min(4, currentWizardStep + dir));
+      if (currentWizardStep === 4) {
+        const wUser = document.getElementById('w-pppoe-user').value.trim();
+        const wPass = document.getElementById('w-pppoe-pass').value;
+        const wSsid = document.getElementById('w-ssid').value.trim();
+        const wWifiPass = document.getElementById('w-wifi-pass').value;
+
+        document.getElementById('pppoe-user').value = wUser;
+        document.getElementById('pppoe-pass').value = wPass;
+        document.getElementById('ssid').value = wSsid;
+        document.getElementById('wifi-pass').value = wWifiPass;
+        document.getElementById('dash-pppoe').innerText = wUser;
+        document.getElementById('dash-ssid').innerText = wSsid;
+        document.getElementById('sum-pppoe').innerText = wUser;
+        document.getElementById('sum-ssid').innerText = wSsid;
+        addLog(`Hızlı Kurulum tamamlandı: SSID=${wSsid}`);
+      }
+      updateWizardUI();
+    }
+
+    function updateWizardUI() {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`wp-${i}`).classList.toggle('active', i === currentWizardStep);
+        const step = document.getElementById(`ws-${i}`);
+        step.classList.toggle('active', i === currentWizardStep);
+        step.classList.toggle('done', i < currentWizardStep);
+      }
+      document.getElementById('w-prev').disabled = currentWizardStep === 1;
+      document.getElementById('w-next').innerText = currentWizardStep === 4 ? 'Bitir' : 'İleri';
+    }
+
+    // Canlı saat & hız & CPU/RAM simülasyonu
+    setInterval(() => {
+      document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('tr-TR');
+      document.getElementById('dl-speed').innerText = (90 + Math.random() * 8).toFixed(1) + ' Mbps';
+      document.getElementById('ul-speed').innerText = (18 + Math.random() * 3).toFixed(1) + ' Mbps';
+      document.getElementById('ping-val').innerText = Math.floor(9 + Math.random() * 6) + ' ms';
+
+      const cpu = Math.floor(12 + Math.random() * 20);
+      const ram = Math.floor(42 + Math.random() * 12);
+      document.getElementById('cpu-text').innerText = cpu + '%';
+      document.getElementById('cpu-bar').style.width = cpu + '%';
+      document.getElementById('ram-text').innerText = ram + '%';
+      document.getElementById('ram-bar').style.width = ram + '%';
+    }, 2000);
+  </script>
+</body>
+</html>
